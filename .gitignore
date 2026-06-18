@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.Python
+.venv/
+venv/
+env/
+
+# Results are regenerated; don't commit
+results/
+
+# Models are huge and per-machine — never commit
+*.gguf
+models/
+
+# Per-machine build (reconstructed by setup scripts)
+llama.cpp/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/

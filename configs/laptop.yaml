@@ -1,0 +1,42 @@
+# Laptop profile — RUNNABLE NOW.
+# 1050Ti Mobile, 4 GB VRAM, CUDA Pascal (sm_61). Backend: llama.cpp server.
+
+machine: laptop
+backend:
+  type: llamacpp                 # -> charbench.backends.llamacpp.LlamaCppServerBackend
+  base_url: "http://localhost:8080"
+
+model:
+  # informational; the actual model is whatever the server was launched with.
+  name: "Llama-3.2-3B-Instruct-Q4_K_M"
+  expected_quant: "Q4_K_M"
+
+# VRAM budget accounting for the KV/context estimates (bytes).
+# 4 GB card; ~1.8 GB weights (3B Q4) + ~0.7 GB overhead -> ~1.5 GB for KV (conservative).
+budget:
+  total_vram_mb: 4096
+  reserve_weights_mb: 1800
+  reserve_overhead_mb: 700
+  # cache budget derived = total - weights - overhead, computed in code
+
+sampling:
+  max_tokens: 120
+  temperature: 0.8
+  top_p: 0.9
+  repeat_penalty: 1.1
+  seed: 1234                     # fixed seed for reproducible scenes
+
+# KV cache types to sweep. Pascal can't do FP8; these are llama.cpp integer/f16 types.
+# The server must be RESTARTED per type with matching --cache-type-k/v flags;
+# the sweep runner prints the exact launch command for each (it can't relaunch the
+# server itself by default — see sweep.py docstring).
+kv_sweep:
+  - f16
+  - q8_0
+  - q4_0
+
+# Context depths (in approximate tokens) at which to inject the persona probe.
+probe_depths: [256, 1024, 2048, 4096]
+
+# Server ctx-size you launched with; probes beyond this are skipped with a note.
+server_ctx_size: 8192

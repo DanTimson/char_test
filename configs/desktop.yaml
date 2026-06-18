@@ -1,0 +1,43 @@
+# Desktop profile — PLACEHOLDER (ROCm phase).
+# RX 7900 XTX, 24 GB VRAM, ROCm (RDNA3). Backend: same llama.cpp server, built with
+# -DGGML_HIP=ON. The harness code is identical; only the launch command and budget differ.
+#
+# This file is intentionally not "runnable now" — it documents the intended profile so
+# the cross-machine comparison is a config swap, not a code change. Fill in the model
+# names and verify the rocm-smi VRAM parse (metrics/vram.py) on the actual machine first.
+
+machine: desktop
+backend:
+  type: llamacpp
+  base_url: "http://localhost:8080"   # over the network if remote; tunnel/expose as needed
+
+model:
+  name: "PLACEHOLDER-set-on-desktop"  # e.g. a 14B-Q4 and a 32B-Q4 as the larger comparison points
+  expected_quant: "Q4_K_M"
+
+budget:
+  total_vram_mb: 24576
+  reserve_weights_mb: 0     # set per model: ~5000 (7-8B Q4), ~9000 (14B Q5), ~20000 (32B Q4)
+  reserve_overhead_mb: 1500
+
+sampling:
+  max_tokens: 120
+  temperature: 0.8
+  top_p: 0.9
+  repeat_penalty: 1.1
+  seed: 1234
+
+# RDNA3 supports f16/bf16 properly; once verified, FP8-style KV experiments become
+# meaningful here in a way Pascal can't do. Keep integer types too for cross-machine parity.
+kv_sweep:
+  - f16
+  - q8_0
+  - q4_0
+
+# Larger budget -> probe much deeper to find where quality saturates rather than where
+# memory runs out (the inverse of the laptop's binding constraint).
+probe_depths: [1024, 4096, 16384, 32768]
+server_ctx_size: 32768
+
+# Cross-machine note: run the SAME persona + SAME probe as laptop on a 3B here too,
+# so "3B on 4 GB" vs "3B on 24 GB" vs "32B on 24 GB" are directly comparable.

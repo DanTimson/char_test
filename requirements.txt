@@ -1,0 +1,5 @@
+requests>=2.31
+PyYAML>=6.0
+gguf>=0.10        # read model architecture from GGUF when the server's /props omits it
+# plotting is optional; results are plain CSV/JSON so you can plot however you like.
+# matplotlib>=3.8   # uncomment if you want the (later) plotting helper
